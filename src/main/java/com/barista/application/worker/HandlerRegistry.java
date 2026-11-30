@@ -5,6 +5,7 @@ import java.util.Objects;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 public class HandlerRegistry {
 
@@ -42,11 +43,16 @@ public class HandlerRegistry {
 
         if (type == null || type.isBlank()) {
             throw new IllegalArgumentException(
-                    "Job type cannot be null or blank"
-                );
+                    "Job type cannot be null or blank");
         }
 
         return Optional.ofNullable(entries.get(type));
+
+    }
+
+    public Set<String> supportedTypes() {
+
+        return entries.keySet();
 
     }
 }

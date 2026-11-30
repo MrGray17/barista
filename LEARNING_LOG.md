@@ -1582,3 +1582,27 @@ Core engineering question:
 
 How can multiple workers retrieve jobs from the same PostgreSQL
 database without claiming the same job simultaneously?
+
+## Milestone — Job Claiming and Execution
+
+### Implemented
+- Transactional job claiming with PostgreSQL row-level locking.
+- Concurrent claiming using FOR UPDATE SKIP LOCKED.
+- Handler-based job filtering.
+- Execution outcome persistence.
+- Correct exception-handling boundaries.
+
+### Concepts learned
+- Transaction boundaries and database locking.
+- Exception classification.
+- Dependency injection and application orchestration.
+- Concurrency versus distributed processing.
+- JVM memory isolation.
+- Event-driven notifications and fallback polling.
+
+### Next milestone
+- Single-iteration JobWorker.
+- WorkerManager and configurable thread pool.
+- PostgreSQL LISTEN / NOTIFY.
+- Hybrid worker wake-up mechanism.
+- Graceful shutdown and crash recovery.

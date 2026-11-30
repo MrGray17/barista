@@ -1,6 +1,7 @@
 package com.barista.application.worker;
 
 import com.barista.application.job.HandleJobFailure;
+import com.barista.application.job.JobRepository;
 import com.barista.job.Job;
 import com.barista.job.JobStatus;
 
@@ -11,13 +12,16 @@ public class ExecuteJob {
 
     private final HandlerRegistry handlerRegistry;
     private final HandleJobFailure handleJobFailure;
+    private final JobRepository jobRepository;
 
     public ExecuteJob(
             HandlerRegistry handlerRegistry,
-            HandleJobFailure handleJobFailure) {
+            HandleJobFailure handleJobFailure,
+            JobRepository jobRepository) {
 
         this.handlerRegistry = Objects.requireNonNull(handlerRegistry);
         this.handleJobFailure = Objects.requireNonNull(handleJobFailure);
+        this.jobRepository = Objects.requireNonNull(jobRepository);
     }
 
     public void execute(Job job) {
@@ -34,18 +38,25 @@ public class ExecuteJob {
         if (result.isEmpty()) {
             handleJobFailure.handle(job, new IllegalArgumentException(
                     "Unsupported job type: " + job.getType()));
-            return;
         }
 
-        JobHandler handler = result.get();
+        else {
 
-        try {
-            handler.execute(job);
-        } catch (Exception failure) {
-            handleJobFailure.handle(job, failure);
-            return;
+            JobHandler handler = result.get();
+            boolean succeeded = false;
+
+            try {
+                handler.execute(job);
+                succeeded = true;
+            } catch (Exception failure) {
+                handleJobFailure.handle(job, failure);
+            }
+
+            if (succeeded) {
+                job.succeed();
+            }
+
         }
-
-        job.succeed();
+        jobRepository.update(job);
     }
 }

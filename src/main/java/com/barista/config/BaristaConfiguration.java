@@ -8,6 +8,7 @@ import com.barista.application.job.GetJob;
 import com.barista.application.job.HandleJobFailure;
 import com.barista.application.job.JobRepository;
 import com.barista.application.job.SubmitJob;
+import com.barista.application.worker.ClaimJob;
 import com.barista.application.worker.ExecuteJob;
 import com.barista.application.worker.HandlerRegistry;
 import com.barista.application.worker.JobHandler;
@@ -73,7 +74,12 @@ public class BaristaConfiguration {
 
     @Bean
     public ExecuteJob executeJob(HandlerRegistry handlerRegistry,
-            HandleJobFailure handleJobFailure) {
-        return new ExecuteJob(handlerRegistry, handleJobFailure);
+            HandleJobFailure handleJobFailure , JobRepository jobRepository) {
+        return new ExecuteJob(handlerRegistry, handleJobFailure , jobRepository);
+    }
+
+    @Bean 
+    public ClaimJob claimJob (JobRepository jobRepository , Clock clock , HandlerRegistry handlerRegistry) {
+        return new ClaimJob(jobRepository, clock , handlerRegistry) ;
     }
 }
