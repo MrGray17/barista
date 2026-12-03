@@ -12,12 +12,14 @@ import com.barista.application.worker.ClaimJob;
 import com.barista.application.worker.ExecuteJob;
 import com.barista.application.worker.HandlerRegistry;
 import com.barista.application.worker.JobHandler;
+import com.barista.application.worker.JobWorker;
+import com.barista.application.worker.WorkerManager;
 import com.barista.application.worker.handler.PrintMessageHandler;
 import com.barista.job.RetryPolicy;
 import java.util.List;
-
 import java.time.Clock;
 import java.time.Duration;
+import org.springframework.beans.factory.annotation.Value;
 
 import org.springframework.context.annotation.Bean;
 
@@ -74,12 +76,30 @@ public class BaristaConfiguration {
 
     @Bean
     public ExecuteJob executeJob(HandlerRegistry handlerRegistry,
-            HandleJobFailure handleJobFailure , JobRepository jobRepository) {
-        return new ExecuteJob(handlerRegistry, handleJobFailure , jobRepository);
+            HandleJobFailure handleJobFailure, JobRepository jobRepository) {
+        return new ExecuteJob(handlerRegistry, handleJobFailure, jobRepository);
+    }
+
+    @Bean
+    public ClaimJob claimJob(JobRepository jobRepository, Clock clock, HandlerRegistry handlerRegistry) {
+        return new ClaimJob(jobRepository, clock, handlerRegistry);
+    }
+
+    @Bean
+    public JobWorker jobWorker(ClaimJob claimJob, ExecuteJob executeJob) {
+        return new JobWorker(claimJob, executeJob);
     }
 
     @Bean 
-    public ClaimJob claimJob (JobRepository jobRepository , Clock clock , HandlerRegistry handlerRegistry) {
-        return new ClaimJob(jobRepository, clock , handlerRegistry) ;
+    public WorkerManager workerManager (JobWorker jobWorker,
+            @Value("${barista.worker.count}") int workerCount,
+            @Value("${barista.worker.idle-delay-millis}") long idleDelayMillis,
+            @Value("${barista.worker.failure-delay-millis}") long failureDelayMillis) {
+                return new WorkerManager(jobWorker, workerCount, idleDelayMillis, failureDelayMillis) ;
+            }
+
+    @Bean
+    public WorkerLifecycle workerLifecycle (WorkerManager workerManager) {
+        return new WorkerLifecycle(workerManager) ;
     }
 }

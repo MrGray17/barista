@@ -1606,3 +1606,45 @@ database without claiming the same job simultaneously?
 - PostgreSQL LISTEN / NOTIFY.
 - Hybrid worker wake-up mechanism.
 - Graceful shutdown and crash recovery.
+
+
+## 2026-12-03 — Concurrent Worker Subsystem
+
+### Implemented
+- JobWorker for individual job claiming and execution.
+- WorkerLoop with idle polling and database failure backoff.
+- WorkerManager with configurable concurrency, synchronized lifecycle methods, partial startup recovery and bounded shutdown.
+- WorkerLifecycle adapter using Spring SmartLifecycle.
+- External worker configuration and package-level logging.
+
+### Concepts learned
+- Thread creation, execution and termination.
+- Runnable versus Thread.
+- Shared objects and independent thread execution.
+- Cooperative interruption and interruption flags.
+- Thread.join() and timed joining.
+- Monotonic time using System.nanoTime().
+- Synchronization and race conditions.
+- Checked, unchecked and suppressed exceptions.
+- Adapter Pattern and Inversion of Control.
+- Spring lifecycle management.
+- Configuration injection using @Value.
+- Logging severity and logger hierarchy.
+
+### Evidence
+- Application successfully compiled and started.
+- Four worker threads automatically started through Spring.
+- Two previously persisted message.print jobs reached SUCCEEDED.
+- Unsupported email.send job remained PENDING with zero attempts.
+- REST API accepted a new job with HTTP 201 Created.
+- Background worker executed the submitted job.
+- All four workers terminated during normal application shutdown.
+
+### Known limitations
+- Graceful shutdown during active job execution is deferred.
+- No worker supervision or automatic replacement.
+- No recovery mechanism for abandoned RUNNING jobs.
+- Concurrent claiming under heavy contention is not yet verified.
+
+### Next milestone
+Implement job leases, ownership tracking and crash recovery.
